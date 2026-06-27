@@ -1,0 +1,10 @@
+# Node tooling (ajv 등 검증 도구 설치 시)
+node_modules/
+package-lock.json
+*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

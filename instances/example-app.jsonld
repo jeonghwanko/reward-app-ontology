@@ -1,0 +1,64 @@
+{
+  "@context": [
+    "../vocab/reward-app.ontology.jsonld",
+    { "ex": "https://example.com/reward-app/id#" }
+  ],
+  "@id": "ex:app",
+  "@type": "ra:App",
+  "id": "com.example.rewardapp",
+  "name": "Example Rewards (가상 예시)",
+  "description": "온톨로지 사용법을 보여주기 위한 가상 인스턴스. 모든 수치·어뷰징 방어 내용은 픽션이며 실제 앱과 무관. 실제 앱 인스턴스(지표·방어 디테일 포함)는 공개 repo에 두지 말 것. category 값은 vocab의 ra: 클래스 local name과 1:1 대응(예: \"RewardedVideo\" → ra:RewardedVideo).",
+
+  "currencies": [
+    { "id": "point", "kind": "soft", "unitLabel": "포인트", "exchangeRate": 0.1, "baseRealCurrency": "USD", "expiresInDays": 365 },
+    { "id": "xp", "kind": "xp", "unitLabel": "XP" },
+    { "id": "giftcard", "kind": "real", "unitLabel": "Gift Card", "baseRealCurrency": "USD" }
+  ],
+
+  "earnSources": [
+    { "id": "daily_checkin", "label": "Daily Check-in", "category": "Checkin", "resetKey": "todayKey", "reward": { "soft": 10, "xp": 5 }, "generatesRevenue": false },
+    { "id": "rewarded_video", "label": "Rewarded Video", "category": "RewardedVideo", "resetKey": "todayKey", "dailyCap": 5, "reward": { "soft": 20 }, "generatesRevenue": true, "revenueModel": "CPM", "gatedBy": ["bot_traffic"] },
+    { "id": "intro_interstitial", "label": "Onboarding Interstitial", "category": "Interstitial", "isLifetimeOnce": true, "reward": { "soft": 0 }, "generatesRevenue": true, "revenueModel": "CPM" },
+    { "id": "mini_game", "label": "Mini Game", "category": "Game", "resetKey": "todayKey", "reward": { "soft": 15 }, "generatesRevenue": false },
+    { "id": "lucky_draw", "label": "Lucky Draw", "category": "Gacha", "reward": { "ticket": 1 }, "generatesRevenue": false },
+    { "id": "survey", "label": "Survey", "category": "Survey", "reward": { "soft": 100 }, "generatesRevenue": true, "revenueModel": "Survey", "gatedBy": ["multi_account"] },
+    { "id": "shopping_cashback", "label": "Shopping Cashback", "category": "CPS", "reward": { "soft": "auto(order × shareRatio)" }, "generatesRevenue": true, "revenueModel": "CPS" },
+    { "id": "receipt_reward", "label": "Receipt Reward", "category": "ReceiptVerification", "reward": { "soft": 50 }, "generatesRevenue": false, "gatedBy": ["receipt_reuse"] },
+    { "id": "offerwall", "label": "Offerwall (CPI)", "category": "Offerwall", "reward": { "soft": 500 }, "generatesRevenue": true, "revenueModel": "CPI", "gatedBy": ["multi_account", "bot_traffic"] },
+    { "id": "referral", "label": "Referral", "category": "Referral", "reward": { "soft": 1000 }, "isLifetimeOnce": true, "generatesRevenue": false, "gatedBy": ["multi_account"] }
+  ],
+
+  "sinks": [
+    { "id": "giftcard_exchange", "label": "Gift Card Exchange", "category": "Redemption", "convertsTo": "giftcard" },
+    { "id": "season_pass", "label": "Season Pass", "category": "IAP", "iapType": "non_consumable" },
+    { "id": "booster", "label": "Booster", "category": "IAP", "iapType": "consumable" }
+  ],
+
+  "progression": {
+    "level": { "baseXp": 1000, "baseMultiplier": 1.15 },
+    "battlePass": true,
+    "badges": true
+  },
+
+  "engagement": [
+    { "id": "streak", "category": "Streak", "label": "Daily Streak" },
+    { "id": "daily_reset", "category": "DailyReset", "label": "Midnight Reset" },
+    { "id": "leaderboard", "category": "Leaderboard", "label": "Weekly Leaderboard" },
+    { "id": "inbox", "category": "Inbox", "label": "Inbox" },
+    { "id": "push", "category": "Notification", "label": "Push Notification" },
+    { "id": "onboarding", "category": "Onboarding", "label": "Onboarding" }
+  ],
+
+  "abusePatterns": [
+    { "id": "multi_account", "label": "Multi-account", "vector": "여러 계정으로 양면/초대 보상을 반복 수확", "defense": "device-level dedup (구현 디테일은 비공개)" },
+    { "id": "bot_traffic", "label": "Bot / automation", "vector": "자동화·데이터센터 트래픽으로 광고/적립 반복", "defense": "server-side bot gating (구현 디테일은 비공개)" },
+    { "id": "receipt_reuse", "label": "Receipt reuse", "vector": "동일 영수증 재사용으로 이중 수령", "defense": "content-hash dedup (구현 디테일은 비공개)" }
+  ],
+
+  "metrics": {
+    "asOf": "2025-01-01",
+    "retentionD1": null,
+    "retentionD7": null,
+    "bepNote": "가상 예시 — 지표는 비워둠. 실제 리텐션·eCPM·BEP 값은 비공개로 관리한다."
+  }
+}

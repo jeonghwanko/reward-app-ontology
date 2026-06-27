@@ -1,0 +1,103 @@
+{
+  "@context": {
+    "ra": "https://rewardapp.dev/ontology#",
+    "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+    "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+    "owl": "http://www.w3.org/2002/07/owl#",
+    "skos": "http://www.w3.org/2004/02/skos/core#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#",
+    "schema": "https://schema.org/",
+    "label": "rdfs:label",
+    "comment": "rdfs:comment",
+    "definition": "skos:definition",
+    "example": "skos:example",
+    "subClassOf": { "@id": "rdfs:subClassOf", "@type": "@id" },
+    "domain": { "@id": "rdfs:domain", "@type": "@id" },
+    "range": { "@id": "rdfs:range", "@type": "@id" },
+    "inverseOf": { "@id": "owl:inverseOf", "@type": "@id" }
+  },
+  "@graph": [
+    { "@id": "ra:RewardApp", "@type": "owl:Ontology", "label": "Reward App Ontology", "definition": "리워드(보상형) 앱 도메인의 상위 온톨로지(T-Box). 사용자가 행동으로 가상 통화를 적립하고 실가치로 환급받는 앱의 개념·관계 체계." },
+
+    { "@id": "ra:App", "@type": "rdfs:Class", "label": "App", "definition": "하나의 리워드앱 제품 전체. 통화·적립원·소비처·진척·수익·어뷰징 방어를 묶는 루트 컨테이너." },
+
+    { "@id": "ra:Actor", "@type": "rdfs:Class", "label": "Actor", "definition": "앱과 상호작용하는 주체(추상)." },
+    { "@id": "ra:User", "@type": "rdfs:Class", "subClassOf": "ra:Actor", "label": "User", "definition": "단말(deviceId)과 선택적 소셜 계정으로 식별되는 최종 사용자." },
+    { "@id": "ra:Segment", "@type": "rdfs:Class", "subClassOf": "ra:Actor", "label": "Segment", "definition": "행동/생애주기 기반 사용자 분류. LTV·리텐션 분석의 단위 (신규/활성/복귀/휴면/이탈/어뷰저)." },
+    { "@id": "ra:Referrer", "@type": "rdfs:Class", "subClassOf": "ra:User", "label": "Referrer", "definition": "다른 User를 초대한 사용자. 초대 보상(양면)의 한쪽 주체." },
+
+    { "@id": "ra:Economy", "@type": "rdfs:Class", "label": "Economy", "definition": "앱 내 가치의 적립·보관·소비·환급 흐름 시스템(추상)." },
+    { "@id": "ra:Currency", "@type": "rdfs:Class", "subClassOf": "ra:Economy", "label": "Currency", "definition": "가치 단위(추상)." },
+    { "@id": "ra:SoftCurrency", "@type": "rdfs:Class", "subClassOf": "ra:Currency", "label": "Soft Currency", "definition": "적립으로 얻는 인앱 통화(포인트/원두/코인). 일일 cap·만료·환율을 가질 수 있다." },
+    { "@id": "ra:RealValue", "@type": "rdfs:Class", "subClassOf": "ra:Currency", "label": "Real Value", "definition": "현금가치·상품권 등 앱 밖에서 통용되는 실가치." },
+    { "@id": "ra:Wallet", "@type": "rdfs:Class", "subClassOf": "ra:Economy", "label": "Wallet", "definition": "사용자별 통화 잔액·일일 한도·만료 상태 보관소. 서버 SSOT." },
+    { "@id": "ra:Progression", "@type": "rdfs:Class", "subClassOf": "ra:Economy", "label": "Progression", "definition": "사용자 성장/진척 체계(추상)." },
+    { "@id": "ra:XP", "@type": "rdfs:Class", "subClassOf": "ra:Progression", "label": "XP", "definition": "레벨 산정용 경험치. SoftCurrency 적립과 분리될 수 있다(예: 비용 통화는 환급, XP는 진척)." },
+    { "@id": "ra:Level", "@type": "rdfs:Class", "subClassOf": "ra:Progression", "label": "Level", "definition": "XP 누적으로 오르는 등급. 레벨업 시 보상/모달 트리거." },
+    { "@id": "ra:BattlePass", "@type": "rdfs:Class", "subClassOf": "ra:Progression", "label": "Battle Pass", "definition": "기간/구매형 보상 트랙. 무료 트랙 + 유료 업그레이드 트랙." },
+    { "@id": "ra:Badge", "@type": "rdfs:Class", "subClassOf": "ra:Progression", "label": "Badge", "definition": "업적/수집형 보상. 누적 행동량으로 자동 해금." },
+
+    { "@id": "ra:EarnSource", "@type": "rdfs:Class", "subClassOf": "ra:Economy", "label": "Earn Source", "definition": "사용자가 SoftCurrency를 적립하는 경로(추상). 리워드앱 설계의 핵심 축. 수익 발생 여부(generatesRevenue)로 사업성이 갈린다." },
+    { "@id": "ra:Mission", "@type": "rdfs:Class", "subClassOf": "ra:EarnSource", "label": "Mission", "definition": "정해진 행동 완료로 보상하는 과제. 보통 dailyCap과 resetKey를 가진다. 수익 없음(비용)." },
+    { "@id": "ra:Checkin", "@type": "rdfs:Class", "subClassOf": "ra:Mission", "label": "Check-in", "definition": "출석/방문 기반 미션. 스트릭과 연동되는 경우가 많다." },
+    { "@id": "ra:Ad", "@type": "rdfs:Class", "subClassOf": "ra:EarnSource", "label": "Ad", "definition": "광고 노출/시청 기반 적립(추상). 대표적 수익형 적립원(generatesRevenue=true)." },
+    { "@id": "ra:RewardedVideo", "@type": "rdfs:Class", "subClassOf": "ra:Ad", "label": "Rewarded Video", "definition": "완주 시 보상을 주는 보상형 동영상 광고. CPM 수익." },
+    { "@id": "ra:Interstitial", "@type": "rdfs:Class", "subClassOf": "ra:Ad", "label": "Interstitial", "definition": "전면 광고. 리워드앱에선 온보딩/가이드 흐름의 전환점에 삽입(보상 비연동인 경우도 있음)." },
+    { "@id": "ra:Offerwall", "@type": "rdfs:Class", "subClassOf": "ra:Ad", "label": "Offerwall", "definition": "앱설치/행동 완료(CPI/CPA) 보상 월(wall). 비동기 postback으로 사후 지급." },
+    { "@id": "ra:Banner", "@type": "rdfs:Class", "subClassOf": "ra:Ad", "label": "Banner", "definition": "상시 노출 배너 광고. 직접 적립보다 보조 수익원." },
+    { "@id": "ra:Game", "@type": "rdfs:Class", "subClassOf": "ra:EarnSource", "label": "Game", "definition": "미니게임 플레이로 적립. 체류시간·재방문 유도 장치이자 비용 적립원." },
+    { "@id": "ra:Gacha", "@type": "rdfs:Class", "subClassOf": "ra:Game", "label": "Gacha", "definition": "확률형 뽑기/룰렛. 티켓을 소비해 확률표(distribution)대로 보상." },
+    { "@id": "ra:Survey", "@type": "rdfs:Class", "subClassOf": "ra:EarnSource", "label": "Survey", "definition": "외부 설문 완료 보상(예: CPX). postback 기반, 수익형(CPA)." },
+    { "@id": "ra:Affiliate", "@type": "rdfs:Class", "subClassOf": "ra:EarnSource", "label": "Affiliate", "definition": "제휴 구매/행동 기반 캐시백(추상). 수익형. 추적 갭·정산 지연 주의." },
+    { "@id": "ra:CPS", "@type": "rdfs:Class", "subClassOf": "ra:Affiliate", "label": "CPS", "definition": "구매액 비례 캐시백(Cost Per Sale). 사용자 분배율(userShareRatio)로 마진 결정." },
+    { "@id": "ra:ReceiptVerification", "@type": "rdfs:Class", "subClassOf": "ra:Affiliate", "label": "Receipt Verification", "definition": "영수증 인증 기반 보상. 위조/중복(byte-identical) 재업로드 어뷰징 방어 필요." },
+    { "@id": "ra:Referral", "@type": "rdfs:Class", "subClassOf": "ra:EarnSource", "label": "Referral", "definition": "친구 초대 양면 보상. 바이럴 루프의 핵심이자 multi-account 어뷰징 표적." },
+
+    { "@id": "ra:Reward", "@type": "rdfs:Class", "label": "Reward", "definition": "적립원이 지급하는 보상 묶음(soft/xp/hard/ticket 등)." },
+
+    { "@id": "ra:Sink", "@type": "rdfs:Class", "subClassOf": "ra:Economy", "label": "Sink", "definition": "SoftCurrency가 소비/환급되는 경로(추상). 경제 인플레이션을 흡수." },
+    { "@id": "ra:Redemption", "@type": "rdfs:Class", "subClassOf": "ra:Sink", "label": "Redemption", "definition": "통화를 RealValue(상품권/현금)로 교환·출금. exchangeRate로 환산." },
+    { "@id": "ra:IAP", "@type": "rdfs:Class", "subClassOf": "ra:Sink", "label": "IAP", "definition": "현금 인앱결제(소비/비소비/구독). 영수증 검증·환불 회수 필요." },
+    { "@id": "ra:Upgrade", "@type": "rdfs:Class", "subClassOf": "ra:Sink", "label": "Upgrade", "definition": "부스터/티켓 등 인앱 통화로 구매하는 능력 강화." },
+
+    { "@id": "ra:Engagement", "@type": "rdfs:Class", "label": "Engagement", "definition": "리텐션/습관화 장치(추상)." },
+    { "@id": "ra:Streak", "@type": "rdfs:Class", "subClassOf": "ra:Engagement", "label": "Streak", "definition": "연속 달성 카운터. 마일스톤 보상·쉴드로 이탈 방어." },
+    { "@id": "ra:DailyReset", "@type": "rdfs:Class", "subClassOf": "ra:Engagement", "label": "Daily Reset", "definition": "일일 한도/미션의 자정 리셋 경계. resetKey(예: todayKey) 비교로 처리." },
+    { "@id": "ra:Leaderboard", "@type": "rdfs:Class", "subClassOf": "ra:Engagement", "label": "Leaderboard", "definition": "주간/시즌 순위. 경쟁 동기 부여." },
+    { "@id": "ra:Inbox", "@type": "rdfs:Class", "subClassOf": "ra:Engagement", "label": "Inbox", "definition": "인앱 우편함. 보상 claim·공지·CS 보상 전달 채널." },
+    { "@id": "ra:Notification", "@type": "rdfs:Class", "subClassOf": "ra:Engagement", "label": "Notification", "definition": "푸시/로컬 알림. 재방문 트리거." },
+    { "@id": "ra:Onboarding", "@type": "rdfs:Class", "subClassOf": "ra:Engagement", "label": "Onboarding", "definition": "신규 사용자 첫 경험(닉네임·튜토리얼·첫 적립). 초반 퍼널 이탈 최소화가 목표." },
+
+    { "@id": "ra:Monetization", "@type": "rdfs:Class", "label": "Monetization", "definition": "앱의 수익 구조(추상)." },
+    { "@id": "ra:AdNetwork", "@type": "rdfs:Class", "subClassOf": "ra:Monetization", "label": "Ad Network", "definition": "광고 미디에이션 네트워크/어댑터. eCPM·fillRate로 평가." },
+    { "@id": "ra:RevenueStream", "@type": "rdfs:Class", "subClassOf": "ra:Monetization", "label": "Revenue Stream", "definition": "수익원(Ad/IAP/Offerwall/Affiliate/Survey)." },
+    { "@id": "ra:Metric", "@type": "rdfs:Class", "subClassOf": "ra:Monetization", "label": "Metric", "definition": "사업 지표(DAU/ARPDAU/Retention D1·D7·D30/LTV/BEP)." },
+
+    { "@id": "ra:TrustSafety", "@type": "rdfs:Class", "label": "Trust & Safety", "definition": "어뷰징 방어·런타임 무결성(추상)." },
+    { "@id": "ra:Identity", "@type": "rdfs:Class", "subClassOf": "ra:TrustSafety", "label": "Identity", "definition": "단말/사용자 식별·중복방지. deviceId(설치별 UUID) + hwHash(평생 1회 dedup) 이중 체계." },
+    { "@id": "ra:AbusePattern", "@type": "rdfs:Class", "subClassOf": "ra:TrustSafety", "label": "Abuse Pattern", "definition": "어뷰징 유형(단말 팜/다중계정/영수증 중복/봇/재설치 파밍)." },
+    { "@id": "ra:Integrity", "@type": "rdfs:Class", "subClassOf": "ra:TrustSafety", "label": "Integrity", "definition": "런타임 무결성·봇 차단(App Check/Play Integrity/App Attest, 데이터센터 IP 차단)." },
+
+    { "@id": "ra:usesCurrency", "@type": "owl:ObjectProperty", "label": "uses currency", "domain": "ra:App", "range": "ra:Currency", "definition": "앱이 사용하는 통화." },
+    { "@id": "ra:hasEarnSource", "@type": "owl:ObjectProperty", "label": "has earn source", "domain": "ra:App", "range": "ra:EarnSource", "definition": "앱이 제공하는 적립 경로." },
+    { "@id": "ra:hasSink", "@type": "owl:ObjectProperty", "label": "has sink", "domain": "ra:App", "range": "ra:Sink", "definition": "앱의 통화 소비/환급 경로." },
+    { "@id": "ra:earns", "@type": "owl:ObjectProperty", "label": "earns", "domain": "ra:User", "range": "ra:Currency", "definition": "사용자가 통화를 적립한다." },
+    { "@id": "ra:grantsReward", "@type": "owl:ObjectProperty", "label": "grants reward", "domain": "ra:EarnSource", "range": "ra:Reward", "definition": "적립원이 지급하는 보상." },
+    { "@id": "ra:generatesRevenue", "@type": "owl:ObjectProperty", "label": "generates revenue", "domain": "ra:EarnSource", "range": "ra:RevenueStream", "definition": "적립원이 발생시키는 수익원. Ad/Offerwall/Affiliate/Survey만 보유; Mission/Game/Checkin/Referral은 비용만 발생. 사업성 추론의 핵심 술어." },
+    { "@id": "ra:convertsTo", "@type": "owl:ObjectProperty", "label": "converts to", "domain": "ra:SoftCurrency", "range": "ra:RealValue", "definition": "SoftCurrency가 환급되는 RealValue. exchangeRate로 환산." },
+    { "@id": "ra:advancedBy", "@type": "owl:ObjectProperty", "label": "advanced by", "domain": "ra:Level", "range": "ra:XP", "definition": "레벨을 진척시키는 경험치." },
+    { "@id": "ra:belongsToSegment", "@type": "owl:ObjectProperty", "label": "belongs to segment", "domain": "ra:User", "range": "ra:Segment", "definition": "사용자가 속한 세그먼트." },
+    { "@id": "ra:gatedBy", "@type": "owl:ObjectProperty", "label": "gated by", "domain": "ra:EarnSource", "range": "ra:AbusePattern", "definition": "이 적립원이 방어해야 하는 어뷰징 패턴. 어뷰저는 주로 '수익 없는 고보상' 적립원을 노린다." },
+    { "@id": "ra:referredBy", "@type": "owl:ObjectProperty", "label": "referred by", "domain": "ra:User", "range": "ra:Referrer", "inverseOf": "ra:referredBy", "definition": "초대한 사용자." },
+
+    { "@id": "ra:exchangeRate", "@type": "owl:DatatypeProperty", "label": "exchange rate", "domain": "ra:SoftCurrency", "range": "xsd:decimal", "definition": "SoftCurrency 1단위의 실가치(기준 실통화). 예: 0.1 → 10단위=1원.", "example": "0.1" },
+    { "@id": "ra:dailyCap", "@type": "owl:DatatypeProperty", "label": "daily cap", "domain": "ra:EarnSource", "range": "xsd:integer", "definition": "1일 적립/이용 횟수 한도. resetKey 경계로 리셋. null=무제한." },
+    { "@id": "ra:resetKey", "@type": "owl:DatatypeProperty", "label": "reset key", "domain": "ra:EarnSource", "range": "xsd:string", "definition": "한도 리셋 기준 키(예: todayKey=YYYY-MM-DD, weekKey)." },
+    { "@id": "ra:isLifetimeOnce", "@type": "owl:DatatypeProperty", "label": "is lifetime once", "domain": "ra:EarnSource", "range": "xsd:boolean", "definition": "평생 1회 한도 여부. 재설치 파밍 방어를 위해 hwHash 스코프로 강제해야 하는 적립원." },
+    { "@id": "ra:revenueModel", "@type": "owl:DatatypeProperty", "label": "revenue model", "domain": "ra:RevenueStream", "range": "xsd:string", "definition": "수익 모델 코드: CPM | CPI | CPS | CPA | Survey | IAP | None." },
+    { "@id": "ra:eCPM", "@type": "owl:DatatypeProperty", "label": "eCPM", "domain": "ra:AdNetwork", "range": "xsd:decimal", "definition": "1000 노출당 유효 수익(USD)." },
+    { "@id": "ra:fillRate", "@type": "owl:DatatypeProperty", "label": "fill rate", "domain": "ra:AdNetwork", "range": "xsd:decimal", "definition": "광고 요청 대비 송출 성공률(0~1). 저fill은 보상 누락·이탈 원인." },
+
+    { "@id": "ra:ssot", "@type": "owl:AnnotationProperty", "label": "SSOT pointer", "definition": "이 값의 단일 진실 공급원(파일#경로). 변동 수치는 여기서 참조하고 인스턴스에 중복 기재하지 않는다(드리프트 방지)." }
+  ]
+}

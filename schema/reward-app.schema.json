@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rewardapp.dev/schema/reward-app.schema.json",
+  "title": "Reward App Instance",
+  "description": "리워드앱 인스턴스(A-Box) 데이터 형상 검증 스키마. vocab/reward-app.ontology.jsonld 어휘를 데이터로 직렬화한 형태. category/revenueModel enum 값은 온톨로지 클래스 @id와 1:1 대응.",
+  "type": "object",
+  "required": ["id", "name", "currencies", "earnSources"],
+  "properties": {
+    "id": { "type": "string", "description": "앱 식별자(역도메인 패키지명, 예: com.example.rewardapp)" },
+    "name": { "type": "string" },
+    "currencies": { "type": "array", "items": { "$ref": "#/$defs/Currency" }, "minItems": 1 },
+    "earnSources": { "type": "array", "items": { "$ref": "#/$defs/EarnSource" }, "minItems": 1 },
+    "sinks": { "type": "array", "items": { "$ref": "#/$defs/Sink" } },
+    "progression": { "$ref": "#/$defs/Progression" },
+    "engagement": { "type": "array", "items": { "$ref": "#/$defs/Engagement" } },
+    "abusePatterns": { "type": "array", "items": { "$ref": "#/$defs/AbusePattern" } },
+    "metrics": { "$ref": "#/$defs/Metrics" }
+  },
+  "$defs": {
+    "SsotRef": {
+      "type": "string",
+      "description": "단일 진실 공급원 포인터(파일#경로). 변동 수치는 리터럴 대신 이 포인터로 참조.",
+      "examples": ["src/constants/balance.json#ad.limits.charAd"]
+    },
+    "Currency": {
+      "type": "object",
+      "required": ["id", "kind"],
+      "properties": {
+        "id": { "type": "string" },
+        "kind": { "enum": ["soft", "real", "xp"], "description": "SoftCurrency | RealValue | XP" },
+        "unitLabel": { "type": "string", "description": "UI 표기 단위(예: 원두)" },
+        "exchangeRate": { "type": ["number", "null"], "description": "1단위 실가치. soft에서만 의미(예: 0.1)" },
+        "baseRealCurrency": { "type": "string", "examples": ["KRW"] },
+        "dailyEarnCap": { "type": ["number", "null"] },
+        "expiresInDays": { "type": ["integer", "null"] },
+        "ssot": { "$ref": "#/$defs/SsotRef" }
+      }
+    },
+    "Reward": {
+      "type": "object",
+      "description": "적립원이 지급하는 보상 묶음. 변동값은 ssot로 참조 권장.",
+      "properties": {
+        "soft": { "type": ["number", "string"], "description": "SoftCurrency 양 또는 'auto(...)' 산식" },
+        "xp": { "type": ["number", "string"] },
+        "hard": { "type": "number" },
+        "ticket": { "type": "integer" },
+        "ssot": { "$ref": "#/$defs/SsotRef" }
+      }
+    },
+    "EarnSource": {
+      "type": "object",
+      "required": ["id", "category"],
+      "properties": {
+        "id": { "type": "string" },
+        "label": { "type": "string" },
+        "category": {
+          "enum": ["Mission", "Checkin", "Ad", "RewardedVideo", "Interstitial", "Offerwall", "Banner", "Game", "Gacha", "Survey", "Affiliate", "CPS", "ReceiptVerification", "Referral"],
+          "description": "온톨로지 EarnSource 하위 클래스 @id"
+        },
+        "reward": { "$ref": "#/$defs/Reward" },
+        "dailyCap": { "type": ["integer", "null"], "description": "null=무제한. 변동 시 ssot 참조" },
+        "resetKey": { "type": "string", "examples": ["todayKey", "weekKey"] },
+        "isLifetimeOnce": { "type": "boolean", "default": false },
+        "generatesRevenue": { "type": "boolean", "description": "수익 발생 여부. 사업성 추론의 핵심 플래그" },
+        "revenueModel": { "enum": ["CPM", "CPI", "CPS", "CPA", "Survey", "None"], "default": "None" },
+        "gatedBy": { "type": "array", "items": { "type": "string", "description": "AbusePattern id 참조" } },
+        "ssot": { "$ref": "#/$defs/SsotRef" }
+      }
+    },
+    "Sink": {
+      "type": "object",
+      "required": ["id", "category"],
+      "properties": {
+        "id": { "type": "string" },
+        "label": { "type": "string" },
+        "category": { "enum": ["Redemption", "IAP", "Upgrade"] },
+        "iapType": { "enum": ["consumable", "non_consumable", "subscription"], "description": "category=IAP일 때만" },
+        "convertsTo": { "type": "string", "description": "Redemption일 때 대상 RealValue currency id" },
+        "ssot": { "$ref": "#/$defs/SsotRef" }
+      }
+    },
+    "Progression": {
+      "type": "object",
+      "properties": {
+        "level": {
+          "type": "object",
+          "properties": {
+            "baseXp": { "type": "number" },
+            "baseMultiplier": { "type": "number" },
+            "ssot": { "$ref": "#/$defs/SsotRef" }
+          }
+        },
+        "battlePass": { "type": "boolean" },
+        "badges": { "type": "boolean" }
+      }
+    },
+    "Engagement": {
+      "type": "object",
+      "required": ["id", "category"],
+      "properties": {
+        "id": { "type": "string" },
+        "category": { "enum": ["Streak", "DailyReset", "Leaderboard", "Inbox", "Notification", "Onboarding"] },
+        "label": { "type": "string" }
+      }
+    },
+    "AbusePattern": {
+      "type": "object",
+      "required": ["id", "defense"],
+      "properties": {
+        "id": { "type": "string" },
+        "label": { "type": "string" },
+        "vector": { "type": "string", "description": "어뷰징 수법 설명" },
+        "defense": { "type": "string", "description": "방어 메커니즘(예: device-level dedup, content-hash 중복 차단, bot gating). 공개 인스턴스엔 구체 구현 디테일을 적지 않는다." }
+      }
+    },
+    "Metrics": {
+      "type": "object",
+      "description": "사업 지표 스냅샷. 값은 시점 의존이므로 asOf 날짜 필수.",
+      "properties": {
+        "asOf": { "type": "string", "format": "date" },
+        "dau": { "type": ["number", "null"] },
+        "arpdau": { "type": ["number", "null"] },
+        "retentionD1": { "type": ["number", "null"] },
+        "retentionD7": { "type": ["number", "null"] },
+        "retentionD30": { "type": ["number", "null"] },
+        "ltv": { "type": ["number", "null"] },
+        "bepNote": { "type": "string" }
+      }
+    }
+  }
+}
